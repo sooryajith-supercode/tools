@@ -1,0 +1,20 @@
+{
+  "name": "llmstxt-validator",
+  "version": "1.0.0",
+  "description": "Validate llms.txt files against the llmstxt.org v2.1 format and agent-friendly practices.",
+  "license": "MIT",
+  "private": true,
+  "main": "src/validator.js",
+  "bin": {
+    "llmstxt-validate": "cli.js"
+  },
+  "scripts": {
+    "dev": "node serve.js",
+    "start": "node serve.js",
+    "validate": "node cli.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

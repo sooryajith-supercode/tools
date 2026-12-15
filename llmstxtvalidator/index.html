@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>llms.txt validator</title>
+  <meta name="description" content="Check an llms.txt file against the llmstxt.org v2.1 format and the practices that make it useful to AI agents.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>llms.txt validator</h1>
+      <p class="lede">
+        Enter a URL, or paste, drop or open an llms.txt file. It's checked as you type against the
+        <a href="https://llmstxt.org/" target="_blank" rel="noopener">llmstxt.org</a> v2.1
+        format and the practices that make the file useful to agents.
+      </p>
+    </header>
+
+    <div class="layout">
+      <section class="left" aria-label="Editor">
+        <form class="url-form" id="url-form">
+          <input type="text" id="url-input" inputmode="url" spellcheck="false" autocomplete="url"
+            aria-label="llms.txt URL" placeholder="https://example.com/llms.txt">
+          <button type="submit" class="btn btn-primary" id="btn-fetch">Check URL</button>
+        </form>
+        <div class="toolbar">
+          <button type="button" class="btn" id="btn-sample">Sample file</button>
+          <button type="button" class="btn" id="btn-problems">Sample with problems</button>
+          <button type="button" class="btn" id="btn-open">Open file</button>
+          <button type="button" class="btn" id="btn-clear">Clear</button>
+          <input type="file" id="file-input" accept=".txt,.md,text/plain,text/markdown" hidden>
+        </div>
+
+        <div class="editor" id="editor">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off"
+            aria-label="llms.txt content"
+            placeholder="# Your site name&#10;&#10;> One or two sentences on what the site is.&#10;&#10;## Section&#10;- [Page title](https://example.com/page.md): What the page covers"></textarea>
+          <div class="drop-hint" id="drop-hint">Drop your llms.txt file here</div>
+        </div>
+        <p class="editor-note" id="file-name"></p>
+      </section>
+
+      <aside class="right" aria-label="Results">
+        <div class="card score-card">
+          <div class="ring" id="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-value" id="ring-value" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <span class="ring-number" id="score">–</span>
+          </div>
+          <div class="score-body">
+            <h2 id="verdict">Paste a file to start</h2>
+            <div class="counts">
+              <span class="count"><i class="dot dot-error"></i><b id="count-error">0</b> errors</span>
+              <span class="count"><i class="dot dot-warning"></i><b id="count-warning">0</b> warnings</span>
+              <span class="count"><i class="dot dot-tip"></i><b id="count-tip">0</b> tips</span>
+            </div>
+            <button type="button" class="btn" id="btn-copy">Copy report</button>
+          </div>
+        </div>
+
+        <h2 class="section-title">Issues</h2>
+        <div class="filters" id="filters" role="group" aria-label="Filter issues">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="error">Errors</button>
+          <button type="button" class="chip" data-filter="warning">Warnings</button>
+          <button type="button" class="chip" data-filter="tip">Tips</button>
+        </div>
+        <ul class="issues" id="issues">
+          <li class="empty">No file yet.</li>
+        </ul>
+
+        <div class="stats">
+          <div class="stat"><span class="stat-value" id="stat-size">0 KB</span><span class="stat-label">size</span></div>
+          <div class="stat"><span class="stat-value" id="stat-tokens">~0</span><span class="stat-label">tokens</span></div>
+          <div class="stat"><span class="stat-value" id="stat-sections">0</span><span class="stat-label">sections</span></div>
+          <div class="stat"><span class="stat-value" id="stat-noted">0%</span><span class="stat-label" id="stat-noted-label">of 0 links noted</span></div>
+        </div>
+
+        <h2 class="section-title">Outline</h2>
+        <div class="card outline" id="outline">
+          <p class="muted">The file's structure appears here.</p>
+        </div>
+
+        <details class="card about">
+          <summary>What is checked</summary>
+          <p><b class="t-error">Errors</b> break the llmstxt.org v2.1 format: a missing or extra H1, list items that aren't links,
+            descriptions on the line after the link, text inside sections, H3 headings inside sections, a misplaced Base URL.</p>
+          <p><b class="t-warning">Warnings</b> are valid but make the file less useful: no summary, duplicate URLs, long descriptions,
+            very large files, text addressed to AI tools, HTML, tracking parameters, marketing language.</p>
+          <p><b class="t-tip">Tips</b> follow practices from llmstxt.org, Anthropic and Cloudflare: short descriptions, links to Markdown
+            copies of pages, splitting large sites into subpath llms.txt files, dropping the old "Optional" section.</p>
+          <p class="muted">The format sets no size or word limits. Size and length checks are practical guidelines, so they are never errors.</p>
+        </details>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      Runs entirely on your machine. Nothing you paste is uploaded; URLs are fetched by your browser or the local server.
+      Spec: <a href="https://llmstxt.org/" target="_blank" rel="noopener">llmstxt.org</a> ·
+      <a href="https://llmstxt.org/changes.html" target="_blank" rel="noopener">changes in v2.1</a>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="src/validator.js"></script>
+  <script src="src/samples.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
