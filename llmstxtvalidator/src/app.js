@@ -90,6 +90,9 @@
     renderGutter(empty ? null : result);
   }
 
+  // Every status has a shape and a text label (DESIGN.md: never colour alone).
+  var STATUS = { error: [' fail', 'Error'], warning: [' warn', 'Warning'], tip: ['', 'Tip'] };
+
   function renderIssues() {
     var result = lastResult;
     if (!input.value.trim()) {
@@ -107,9 +110,11 @@
     }
     issuesEl.innerHTML = list.map(function (i) {
       var lineBtn = i.line ? '<button type="button" class="issue-line" data-line="' + i.line + '">Line ' + i.line + '</button>' : '';
+      var badge = STATUS[i.severity] || STATUS.tip;
       return '<li class="sev-' + i.severity + '">' +
-        '<div class="issue-head"><i class="dot dot-' + i.severity + '"></i>' +
-        '<span class="issue-title">' + esc(i.title) + '</span>' + lineBtn + '</div>' +
+        '<i class="dot dot-' + i.severity + '" aria-hidden="true"></i>' +
+        '<div class="issue-head"><span class="issue-title">' + esc(i.title) + '</span>' +
+        '<span class="status' + badge[0] + '">' + badge[1] + '</span>' + lineBtn + '</div>' +
         '<p class="issue-msg">' + esc(i.message) + '</p></li>';
     }).join('');
   }
@@ -285,10 +290,13 @@
   });
 
   $('filters').addEventListener('click', function (e) {
-    var b = e.target.closest('.chip');
+    var b = e.target.closest('.seg-btn');
     if (!b) return;
     filter = b.getAttribute('data-filter');
-    Array.prototype.forEach.call(this.querySelectorAll('.chip'), function (c) { c.classList.toggle('active', c === b); });
+    Array.prototype.forEach.call(this.querySelectorAll('.seg-btn'), function (c) {
+      c.classList.toggle('active', c === b);
+      c.setAttribute('aria-pressed', String(c === b));
+    });
     renderIssues();
   });
 

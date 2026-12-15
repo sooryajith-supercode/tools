@@ -28,7 +28,7 @@
         <div class="toolbar">
           <button type="button" class="btn" id="btn-sample">Sample file</button>
           <button type="button" class="btn" id="btn-problems">Sample with problems</button>
-          <button type="button" class="btn" id="btn-open">Open file</button>
+          <button type="button" class="btn" id="btn-open">Open file…</button>
           <button type="button" class="btn" id="btn-clear">Clear</button>
           <input type="file" id="file-input" accept=".txt,.md,text/plain,text/markdown" hidden>
         </div>
@@ -65,10 +65,10 @@
 
         <h2 class="section-title">Issues</h2>
         <div class="filters" id="filters" role="group" aria-label="Filter issues">
-          <button type="button" class="chip active" data-filter="all">All</button>
-          <button type="button" class="chip" data-filter="error">Errors</button>
-          <button type="button" class="chip" data-filter="warning">Warnings</button>
-          <button type="button" class="chip" data-filter="tip">Tips</button>
+          <button type="button" class="seg-btn active" aria-pressed="true" data-filter="all">All</button>
+          <button type="button" class="seg-btn" aria-pressed="false" data-filter="error">Errors</button>
+          <button type="button" class="seg-btn" aria-pressed="false" data-filter="warning">Warnings</button>
+          <button type="button" class="seg-btn" aria-pressed="false" data-filter="tip">Tips</button>
         </div>
         <ul class="issues" id="issues">
           <li class="empty">No file yet.</li>
@@ -88,11 +88,11 @@
 
         <details class="card about">
           <summary>What is checked</summary>
-          <p><b class="t-error">Errors</b> break the llmstxt.org v2.1 format: a missing or extra H1, list items that aren't links,
+          <p><b><i class="dot dot-error"></i>Errors</b> break the llmstxt.org v2.1 format: a missing or extra H1, list items that aren't links,
             descriptions on the line after the link, text inside sections, H3 headings inside sections, a misplaced Base URL.</p>
-          <p><b class="t-warning">Warnings</b> are valid but make the file less useful: no summary, duplicate URLs, long descriptions,
+          <p><b><i class="dot dot-warning"></i>Warnings</b> are valid but make the file less useful: no summary, duplicate URLs, long descriptions,
             very large files, text addressed to AI tools, HTML, tracking parameters, marketing language.</p>
-          <p><b class="t-tip">Tips</b> follow practices from llmstxt.org, Anthropic and Cloudflare: short descriptions, links to Markdown
+          <p><b><i class="dot dot-tip"></i>Tips</b> follow practices from llmstxt.org, Anthropic and Cloudflare: short descriptions, links to Markdown
             copies of pages, splitting large sites into subpath llms.txt files, dropping the old "Optional" section.</p>
           <p class="muted">The format sets no size or word limits. Size and length checks are practical guidelines, so they are never errors.</p>
         </details>
