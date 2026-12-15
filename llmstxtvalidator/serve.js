@@ -17,11 +17,13 @@ const types = {
   '.js': 'text/javascript; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
-  '.svg': 'image/svg+xml'
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2'
 };
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
+// POST /check-links checks whether links work (see lib/linkcheck.js).
 // GET /fetch?url=https://example.com/llms.txt
 // Fetches an llms.txt for the page, since most sites block browser requests (CORS).
 // Only answers requests from this machine, so it isn't an open proxy on the network.
@@ -57,7 +59,16 @@ async function proxy(req, res, target) {
   }
 }
 
+const checkLinksRoute = require('./api/check-links.js');
+
 http.createServer((req, res) => {
+  if (req.url === '/check-links') {
+    const remote = req.socket.remoteAddress || '';
+    if (!/^(127\.|::1$|::ffff:127\.)/.test(remote)) {
+      res.writeHead(403); return res.end('Link checking is only available from this computer');
+    }
+    return checkLinksRoute(req, res);
+  }
   if (req.url.startsWith('/fetch?')) {
     return proxy(req, res, new URL(req.url, 'http://localhost').searchParams.get('url'));
   }

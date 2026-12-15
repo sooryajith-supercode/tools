@@ -41,6 +41,7 @@
     'h1-not-first':        { severity: 'error',   title: 'H1 is not the first line' },
     'multiple-h1':         { severity: 'error',   title: 'More than one H1' },
     'empty-heading':       { severity: 'error',   title: 'Empty heading' },
+    'heading-no-space':    { severity: 'error',   title: 'Heading has no space after the # signs' },
     'h3-in-section':       { severity: 'error',   title: 'H3+ heading inside an H2 section' },
     'item-not-link':       { severity: 'error',   title: 'List item is not a link' },
     'empty-link':          { severity: 'error',   title: 'Link has no name or URL' },
@@ -80,7 +81,12 @@
     'base-url-slash':      { severity: 'tip',     title: 'Base URL has no trailing slash' },
     'long-section-summary':{ severity: 'tip',     title: 'Section summary is long' },
     'tables':              { severity: 'tip',     title: 'Markdown table' },
-    'sitemap-link':        { severity: 'tip',     title: 'Link to sitemap.xml' }
+    'sitemap-link':        { severity: 'tip',     title: 'Link to sitemap.xml' },
+
+    // link check (only when the page or CLI has checked the links)
+    'broken-link':         { severity: 'warning', title: 'Link is broken' },
+    'link-unverified':     { severity: 'tip',     title: 'Link could not be checked' },
+    'link-redirects':      { severity: 'tip',     title: 'Link redirects' }
   };
 
   var SEVERITY_ORDER = { error: 0, warning: 1, tip: 2 };
@@ -120,6 +126,8 @@
   // [name](url) or [name](url "title"), then the rest of the line
   var LINK_START_RE = /^\[([^\]]*)\]\(\s*<?([^)\s>]*)>?(?:\s+"[^"]*")?\s*\)(.*)$/;
   var HEADING_RE = /^(#{1,6})(?:\s+(.*?))?\s*#*\s*$/;
+  // "##Authors": looks like a heading, but Markdown needs a space after the #s.
+  var NO_SPACE_HEADING_RE = /^ {0,3}(#{1,6})([^#\s].*)$/;
   var BASE_URL_RE = /^base url:\s*(.*)$/i;
   var HR_RE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
   var FENCE_RE = /^\s{0,3}(```|~~~)/;
@@ -340,6 +348,18 @@
       if (d.kind === 'table') add('tables', d.line, 'Tables are harder for parsers to read than lists. Consider a list.');
     });
 
+    // --- headings written without a space ("##Authors"), outside code blocks
+    var noSpaceLines = {};
+    var inFence = false;
+    doc.lines.forEach(function (l, idx) {
+      if (FENCE_RE.test(l)) { inFence = !inFence; return; }
+      var m = !inFence && NO_SPACE_HEADING_RE.exec(l);
+      if (!m) return;
+      noSpaceLines[idx + 1] = true;
+      var fixed = m[1] + ' ' + m[2].trim();
+      add('heading-no-space', idx + 1, 'Markdown needs a space after the # signs, so "' + l.trim() + '" is read as plain text, not a heading, and its links count towards the section above. Write "' + fixed + '".');
+    });
+
     // --- sections
     var allLinks = [];
     var seen = {};
@@ -368,7 +388,7 @@
           add('horizontal-rule', o.line, 'Horizontal rules are not part of the format and add nothing for agents.');
         } else if (o.kind === 'table') {
           add('tables', o.line, 'Sections should contain a list of links, not tables.');
-        } else if (o.kind !== 'code') {
+        } else if (o.kind !== 'code' && !noSpaceLines[o.line]) {
           if (!proseReported) add('prose-in-section', o.line, 'An H2 section holds an optional short summary followed by a list of links. Move text like FAQ answers or definitions onto the linked page.', { count: sec.other.filter(function (x) { return x.kind === 'text' || x.kind === 'quote'; }).length });
           proseReported = true;
         }
@@ -401,6 +421,7 @@
         } else {
           seen[key] = it;
         }
+        it.resolved = checkableUrl(url, baseForResolve);
         allLinks.push(it);
 
         var notes = it.notes || '';
@@ -470,7 +491,57 @@
       add('file-size-tip', null, 'The file is ' + fmtKB(bytes) + '. Smaller files are read whole by more agents. Move long detail onto linked pages, or split groups into subpath llms.txt files.');
     }
 
-    return finish(issues, doc, text, bytes, allLinks, withNotes);
+    // --- link check results (options.linkResults: { url: {state, status, finalUrl, reason} })
+    var linkCheck = linkSummary(allLinks, options.linkResults);
+    if (options.linkResults) {
+      allLinks.forEach(function (l) {
+        var r = l.resolved && options.linkResults[l.resolved];
+        if (!r) return;
+        if (r.state === 'broken') {
+          add('broken-link', l.line, r.reason + ': ' + l.resolved + '. Fix the address, or remove the link if the page is gone.', { url: l.resolved });
+        } else if (r.state === 'unverified') {
+          add('link-unverified', l.line, r.reason + ', so ' + l.resolved + ' could not be checked. Open it in a browser to confirm it works.', { url: l.resolved });
+        } else if (r.state === 'redirect' && r.finalUrl) {
+          add('link-redirects', l.line, l.resolved + ' redirects to ' + r.finalUrl + '. Link straight to the final address so agents skip the extra request.', { url: l.resolved });
+        }
+      });
+    }
+
+    var result = finish(issues, doc, text, bytes, allLinks, withNotes);
+    result.links = linkCheck.urls;
+    result.linkCheck = linkCheck.summary;
+    return result;
+  }
+
+  // The absolute http(s) address a link points to (without #fragment), or null
+  // when a relative link has nothing to resolve against.
+  function checkableUrl(url, base) {
+    try {
+      var u = base ? new URL(url, base) : new URL(url);
+      if (!/^https?:$/.test(u.protocol)) return null;
+      u.hash = '';
+      return u.href;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function linkSummary(allLinks, results) {
+    var urls = [], seenUrl = {}, relative = 0;
+    allLinks.forEach(function (l) {
+      if (!l.resolved) { if (l.url && !isAbsoluteUrl(l.url)) relative++; return; }
+      if (!seenUrl[l.resolved]) { seenUrl[l.resolved] = true; urls.push(l.resolved); }
+    });
+    var summary = { total: urls.length, unresolved: relative, checked: 0, ok: 0, redirect: 0, broken: 0, unverified: 0 };
+    if (results) {
+      urls.forEach(function (u) {
+        var r = results[u];
+        if (!r) return;
+        summary.checked++;
+        summary[r.state] = (summary[r.state] || 0) + 1;
+      });
+    }
+    return { urls: urls, summary: summary };
   }
 
   function fmtKB(bytes) {
@@ -551,6 +622,11 @@
     out.push(result.counts.error + ' errors, ' + result.counts.warning + ' warnings, ' + result.counts.tip + ' tips');
     out.push('Size: ' + result.stats.sizeLabel + ', ~' + result.stats.tokens.toLocaleString('en-US') + ' tokens, ' +
       result.stats.sections + ' sections, ' + result.stats.links + ' links (' + result.stats.notedPercent + '% with descriptions)');
+    var lc = result.linkCheck;
+    if (lc && lc.checked) {
+      out.push('Links: ' + lc.checked + ' checked, ' + lc.ok + ' work, ' + lc.broken + ' broken, ' + lc.redirect + ' redirect, ' + lc.unverified + ' could not be checked' +
+        (lc.unresolved ? ', ' + lc.unresolved + ' relative links skipped (no Base URL)' : ''));
+    }
     out.push('');
     if (!result.issues.length) out.push('No issues found.');
     result.issues.forEach(function (i) {
@@ -560,5 +636,193 @@
     return out.join('\n');
   }
 
-  return { validate: validate, parse: parse, report: report, RULES: RULES, LIMITS: LIMITS };
+  // ---- share report --------------------------------------------------------
+  // For a site owner to read and forward to a developer: a plain-language top
+  // half, then every problem with its line, the line's text and the fix.
+
+  // What each problem means, in words that need no technical background.
+  var PLAIN = {
+    'empty-file':          'The file is empty.',
+    'missing-h1':          'The file has no title. It must start with a line like "# Your site name".',
+    'h1-not-first':        'Something comes before the title. The title has to be the very first line.',
+    'multiple-h1':         'The file has more than one main title.',
+    'empty-heading':       'A heading has no text.',
+    'heading-no-space':    'A heading is missing the space after "##", so it isn\'t recognised as a heading and its links are counted under the previous section.',
+    'h3-in-section':       'A sub-heading is used inside a section, which the format does not allow.',
+    'item-not-link':       'A list item is plain text instead of a link to a page.',
+    'empty-link':          'A link is missing its name or its web address.',
+    'notes-no-colon':      'A link\'s description is not separated from the link by a colon.',
+    'empty-notes':         'A link has a colon but no description after it.',
+    'continuation-lines':  'A link\'s description is on the next line, where AI tools won\'t see it.',
+    'prose-in-section':    'A section contains paragraphs of text. Sections should only list links.',
+    'bad-base-url':        'The "Base URL" line is not a full web address.',
+    'base-url-misplaced':  'The "Base URL" line is in the wrong place in the file.',
+    'multiple-base-url':   'The file has more than one "Base URL" line.',
+    'unclosed-code':       'A code block is opened but never closed, so the rest of the file is misread.',
+
+    'no-summary':          'There is no short summary saying what the site or company is.',
+    'long-summary':        'The summary at the top is too long.',
+    'empty-section':       'A section has a heading but no links under it.',
+    'duplicate-url':       'The same page is listed more than once.',
+    'long-description':    'Some link descriptions are too long.',
+    'file-too-large':      'The file is very large, so AI tools may skip parts of it.',
+    'ai-directive':        'The file contains instructions aimed at AI tools. They tend to ignore these or treat them as manipulation.',
+    'html-tags':           'The file contains HTML code. It should be plain text (Markdown).',
+    'tracking-params':     'Some links contain tracking codes (such as utm_source).',
+    'insecure-url':        'Some links use the old, insecure http:// instead of https://.',
+    'no-links':            'The file doesn\'t link to any pages.',
+    'marketing-copy':      'Descriptions use sales language ("world-class", "industry-leading") instead of plain facts.',
+
+    'file-size-tip':       'The file could be smaller.',
+    'missing-description': 'Some links have no description.',
+    'description-words':   'Some descriptions could be shorter.',
+    'repeats-title':       'Some descriptions just repeat the link\'s name.',
+    'optional-section':    'There is an "Optional" section, an old convention that is no longer used.',
+    'horizontal-rule':     'The file uses divider lines (---), which aren\'t needed.',
+    'contact-details':     'The file includes phone numbers or email addresses.',
+    'no-markdown-links':   'Most links point to normal web pages instead of clean text versions of them.',
+    'split-file':          'The file lists a lot of links and could be split into smaller files.',
+    'base-url-slash':      'The "Base URL" should end with a "/".',
+    'long-section-summary':'A section\'s summary is long.',
+    'tables':              'The file contains a table, which AI tools read poorly.',
+    'sitemap-link':        'The file links to the sitemap, which isn\'t useful here.',
+
+    'broken-link':         'A link goes to a page that doesn\'t work (missing page, error or unreachable site).',
+    'link-unverified':     'A link could not be checked automatically. Open it in a browser to make sure it works.',
+    'link-redirects':      'A link goes through a redirect instead of pointing straight at the page.'
+  };
+
+  var GROUPS = [
+    { severity: 'error',   name: 'Must fix',     why: 'AI tools may misread the file' },
+    { severity: 'warning', name: 'Should fix',   why: 'the file works, but AI tools get less from it' },
+    { severity: 'tip',     name: 'Nice to have', why: 'small improvements' }
+  ];
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+
+  function plainVerdict(result) {
+    var c = result.counts, total = c.error + c.warning + c.tip;
+    if (result.outline.title === null && !result.stats.lines) return { headline: 'Empty file', text: 'There is nothing to check yet.' };
+    if (c.error) {
+      return {
+        headline: 'Needs fixing',
+        text: 'Your llms.txt file has ' + plural(c.error, 'problem') + ' that break the format, so AI tools may misread it or skip it. ' +
+          'Please send this report to your developer. Everything they need is in the second half.'
+      };
+    }
+    if (c.warning) {
+      return {
+        headline: 'Works, but could be better',
+        text: 'Your llms.txt file follows the format, so AI tools can read it. ' + plural(c.warning, 'issue') +
+          ' make it less useful to them. Your developer can fix these using the details below.'
+      };
+    }
+    if (c.tip) {
+      return {
+        headline: 'Good',
+        text: 'Your llms.txt file follows the format and is well written. There ' + (c.tip === 1 ? 'is 1 small suggestion' : 'are ' + c.tip + ' small suggestions') + ' below, but nothing is urgent.'
+      };
+    }
+    return { headline: 'Excellent', text: 'Your llms.txt file follows the format and has no issues. Nothing needs to change.' };
+  }
+
+  function clip(s, n) { s = s.replace(/\s+$/, ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+  // options: { source, text, checkUrl, date }
+  function shareReport(result, options) {
+    options = options || {};
+    var lines = (options.text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
+    var date = options.date || new Date();
+    var dateLabel = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    var v = plainVerdict(result);
+    var c = result.counts;
+    var rule = '────────────────────────────────────────';
+    var out = [];
+
+    out.push('llms.txt check' + (options.source ? ': ' + options.source : ''));
+    out.push('Checked on ' + dateLabel);
+    out.push('');
+    out.push('RESULT: ' + v.headline + ' (score ' + result.score + ' out of 100)');
+    out.push('');
+    out.push(v.text);
+    out.push('');
+    out.push('What is llms.txt? A short text file on your website that tells AI tools such as ChatGPT, Claude and Perplexity what your site is about and which pages matter most.');
+    out.push('');
+
+    if (result.issues.length) {
+      out.push('SUMMARY');
+      GROUPS.forEach(function (g) {
+        var n = c[g.severity];
+        if (n) out.push('- ' + g.name + ': ' + n + ' (' + g.why + ')');
+      });
+      out.push('');
+      GROUPS.forEach(function (g) {
+        var list = result.issues.filter(function (i) { return i.severity === g.severity; });
+        if (!list.length) return;
+        out.push(g.name + ':');
+        var seen = {}, order = [];
+        list.forEach(function (i) {
+          if (!seen[i.rule]) { seen[i.rule] = 0; order.push(i); }
+          seen[i.rule]++;
+        });
+        order.forEach(function (i) {
+          out.push('- ' + (PLAIN[i.rule] || i.title) + (seen[i.rule] > 1 ? ' (' + seen[i.rule] + ' places)' : ''));
+        });
+        out.push('');
+      });
+    }
+
+    out.push(rule);
+    out.push('FOR THE DEVELOPER');
+    out.push(rule);
+    out.push('');
+    out.push('Format: llmstxt.org v2.1 (https://llmstxt.org/)');
+    if (options.source) out.push('File: ' + options.source);
+    var st = result.stats;
+    out.push('Size: ' + st.sizeLabel + ', ~' + st.tokens.toLocaleString('en-US') + ' tokens, ' +
+      plural(st.sections, 'section') + ', ' + plural(st.links, 'link') + ' (' + st.notedPercent + '% with descriptions)');
+    out.push('Score: ' + result.score + '/100. ' + plural(c.error, 'error') + ', ' + plural(c.warning, 'warning') + ', ' + plural(c.tip, 'tip') + '.');
+    var lc = result.linkCheck;
+    if (lc && lc.checked) {
+      out.push('Links checked: ' + lc.checked + ' of ' + plural(lc.total, 'address', 'addresses') + '. ' +
+        lc.ok + ' work, ' + lc.broken + ' broken, ' + lc.redirect + ' redirect, ' + lc.unverified + ' could not be checked.' +
+        (lc.unresolved ? ' ' + plural(lc.unresolved, 'relative link') + ' not checked (no Base URL).' : ''));
+    } else if (lc && lc.total) {
+      out.push('Links: not checked (' + plural(lc.total, 'address', 'addresses') + ').');
+    }
+    out.push('');
+
+    if (!result.issues.length) {
+      out.push('No issues found.');
+    } else {
+      var n = 0;
+      GROUPS.forEach(function (g) {
+        var list = result.issues.filter(function (i) { return i.severity === g.severity; });
+        if (!list.length) return;
+        out.push(g.name.toUpperCase() + ' (' + g.severity + (list.length === 1 ? '' : 's') + ')');
+        out.push('');
+        list.forEach(function (i) {
+          n++;
+          out.push(n + '. ' + i.title);
+          if (i.line) {
+            var src = lines[i.line - 1];
+            out.push('   Line ' + i.line + (src !== undefined && src.trim() ? ':  ' + clip(src.trim(), 100) : ''));
+          }
+          var more = (i.lines || []).filter(function (l) { return l !== i.line; });
+          if (more.length) out.push('   Also on line' + (more.length === 1 ? ' ' : 's ') + more.slice(0, 12).join(', ') + (more.length > 12 ? ' and ' + (more.length - 12) + ' more' : ''));
+          out.push('   Fix: ' + i.message);
+          out.push('   Rule: ' + i.rule);
+          out.push('');
+        });
+      });
+    }
+
+    if (options.checkUrl) {
+      out.push(rule);
+      out.push('Check again after fixing: ' + options.checkUrl);
+    }
+    return out.join('\n').replace(/\n+$/, '') + '\n';
+  }
+
+  return { validate: validate, parse: parse, report: report, shareReport: shareReport, PLAIN: PLAIN, RULES: RULES, LIMITS: LIMITS };
 });

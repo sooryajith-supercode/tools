@@ -11,7 +11,7 @@ npm start            # http://localhost:4321
 PORT=8080 npm start  # another port
 ```
 
-Enter a URL and press **Check URL** (`example.com` becomes `https://example.com/llms.txt`), paste a file, drop one onto the page, or use **Open file**. It's checked as you type. Pasted text never leaves your machine. Most sites block browser requests, so URLs are fetched through `serve.js` (`/fetch?url=`), which only answers requests from this computer. When `index.html` is opened directly, only sites that allow cross-origin requests can be fetched.
+Enter a URL and press **Check URL** (`example.com` becomes `https://example.com/llms.txt`), paste a file, or drop one onto the page. It's checked as you type. Pasted text never leaves your machine. Most sites block browser requests, so URLs are fetched through `serve.js` (`/fetch?url=`), which only answers requests from this computer. When `index.html` is opened directly, only sites that allow cross-origin requests can be fetched.
 
 **Command line** (Node 18+):
 
@@ -20,6 +20,7 @@ node cli.js path/to/llms.txt
 node cli.js https://example.com/llms.txt
 node cli.js llms.txt --json      # full result as JSON
 node cli.js llms.txt --strict    # also fail on warnings
+node cli.js llms.txt --links     # also check that every link works
 ```
 
 Exit code: `0` valid, `1` format errors (or warnings with `--strict`), `2` couldn't read the file. Use it in CI to stop a broken llms.txt from shipping.
@@ -50,6 +51,19 @@ Descriptions over 15 words, links without descriptions, descriptions that repeat
 
 The format sets **no size or word limits**. It only asks for brief descriptions in concise language and a file small enough to fit in context. So the 10 KB / 50 KB and 15 / 30 word thresholds are practical guidelines, and they are never errors. Change them in `LIMITS` at the top of `src/validator.js`.
 
+### Link check
+When a file is loaded (by URL, dropped, chosen or pasted), every link is opened to check it works. Relative links are resolved against the `Base URL:` line, or the address the file was fetched from.
+
+| Result | Shown as |
+|---|---|
+| Page not found (404, 410), server error (5xx), site can't be found or reached | warning `broken-link` |
+| Site blocked the check (401, 403, 429) or didn't answer in 8 seconds | tip `link-unverified` |
+| Works, but only after redirecting elsewhere | tip `link-redirects` |
+
+Up to 200 links per file. After editing, press **Check links** to check new or changed links. The built-in samples use made-up addresses, so they aren't checked automatically.
+
+Links are checked by the server (`/check-links`: `serve.js` locally, `api/check-links.js` on Vercel), because browsers can't read other sites' responses. It sends a `HEAD` request (or a `GET` when `HEAD` is refused) and never downloads the page. It only contacts public addresses on ports 80 and 443, checks every redirect the same way, and takes at most 10 links per request.
+
 ### Score
 Starts at 100. Each error costs 15, each warning 5, each tip 1, capped per rule (30 / 15 / 3) so one repeated problem can't dominate. Any error caps the score at 69.
 
@@ -71,5 +85,8 @@ src/samples.js      sample files
 src/app.js          page logic
 cli.js              command-line tool
 serve.js            local server for npm start
+lib/linkcheck.js    link checker (server side)
+api/fetch.js        Vercel: fetch an llms.txt for the page
+api/check-links.js  Vercel: check links for the page
 test/               unit tests (node --test)
 ```

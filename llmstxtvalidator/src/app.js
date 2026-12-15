@@ -4,7 +4,7 @@
 
   var V = window.LlmsTxtValidator;
   var S = window.LlmsTxtSamples;
-  var STORAGE_KEY = 'llmstxt-validator:text';
+  var STORAGE_KEY = 'llmstxt-validator:text'; // older versions saved the text here
   var RING_LEN = 2 * Math.PI * 52;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -19,6 +19,13 @@
   var timer = null;
   var sourceName = '';
   var sourceUrl = null;
+
+  // Link check state: results by address, kept while the same file is edited.
+  var LINK_BATCH = 10;        // addresses per request (the server's limit)
+  var LINK_PARALLEL = 2;      // requests at a time
+  var LINK_MAX = 200;         // addresses checked per file
+  var linkResults = {};
+  var linkRun = { id: 0, running: false, done: 0, total: 0, unavailable: false };
 
   // ---- helpers
   function esc(s) {
@@ -35,12 +42,6 @@
     toast._t = setTimeout(function () { t.classList.remove('show'); }, 1800);
   }
 
-  function save(text) {
-    try { localStorage.setItem(STORAGE_KEY, text); } catch (e) { /* storage unavailable */ }
-  }
-  function load() {
-    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
-  }
 
   // ---- gutter
   function renderGutter(result) {
@@ -86,6 +87,7 @@
     $('stat-noted-label').textContent = 'of ' + (empty ? 0 : st.links) + ' link' + (st.links === 1 ? '' : 's') + ' noted';
 
     renderIssues();
+    renderLinkStatus();
     renderOutline(result, empty);
     renderGutter(empty ? null : result);
   }
@@ -142,8 +144,7 @@
 
   function check() {
     var text = input.value;
-    save(text);
-    render(V.validate(text, { fileUrl: sourceUrl }));
+    render(V.validate(text, { fileUrl: sourceUrl, linkResults: linkResults }));
   }
 
   function schedule() {
@@ -152,13 +153,131 @@
     renderGutter(lastResult);
   }
 
+  // The editor and results stay hidden until there is something to show:
+  // a checked URL, a dropped or pasted file, the sample, or "Paste it instead".
+  var results = $('results');
+  function showResults(scroll) {
+    var wasHidden = results.hidden;
+    results.hidden = false;
+    if (wasHidden && scroll) results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function setText(text, name, url) {
+    if (text) showResults(true);
     input.value = text;
     sourceName = name || '';
     sourceUrl = url || null;
     fileNameEl.textContent = name ? 'Loaded ' + name : '';
     input.scrollTop = 0;
+    // A new file: forget old link results and stop any check in progress.
+    linkResults = {};
+    linkRun.id++;
+    linkRun.running = false;
     check();
+    // Check links straight away, except for the built-in samples (their example addresses don't exist).
+    if (text.trim() && sourceName.indexOf('sample') !== 0) checkLinks();
+  }
+
+  // ---- link check
+  function linkCheckPossible() { return /^https?:$/.test(location.protocol); }
+
+  function postLinks(urls) {
+    return fetch('/check-links', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urls: urls })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
+  function checkLinks(again) {
+    if (!lastResult || !lastResult.links || !lastResult.links.length) return;
+    if (!linkCheckPossible()) { linkRun.unavailable = true; renderLinkStatus(); return; }
+    var all = lastResult.links.slice(0, LINK_MAX);
+    if (again) all.forEach(function (u) { delete linkResults[u]; });
+    var todo = all.filter(function (u) { return !linkResults[u]; });
+    if (!todo.length) { renderLinkStatus(); return; }
+
+    var id = ++linkRun.id;
+    linkRun.running = true;
+    linkRun.unavailable = false;
+    linkRun.done = 0;
+    linkRun.total = todo.length;
+    renderLinkStatus();
+    if (again) check();
+
+    var batches = [];
+    for (var i = 0; i < todo.length; i += LINK_BATCH) batches.push(todo.slice(i, i + LINK_BATCH));
+    var next = 0, failed = false;
+    function worker() {
+      if (id !== linkRun.id || failed || next >= batches.length) return Promise.resolve();
+      var batch = batches[next++];
+      return postLinks(batch).then(function (data) {
+        if (id !== linkRun.id) return;
+        (data.results || []).forEach(function (r) { linkResults[r.url] = r; });
+        linkRun.done += batch.length;
+        check();
+        return worker();
+      }, function () {
+        if (id !== linkRun.id) return;
+        failed = true;
+        linkRun.unavailable = true;
+      });
+    }
+    var workers = [];
+    for (var w = 0; w < LINK_PARALLEL; w++) workers.push(worker());
+    Promise.all(workers).then(function () {
+      if (id !== linkRun.id) return;
+      linkRun.running = false;
+      check();
+    });
+  }
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+
+  function renderLinkStatus() {
+    var bar = $('linkbar'), text = $('link-status'), btn = $('btn-links');
+    var r = lastResult, lc = r && r.linkCheck;
+    if (!input.value.trim() || !lc || (!lc.total && !lc.unresolved)) { bar.hidden = true; return; }
+    bar.hidden = false;
+    var parts = [], state = '';
+    btn.hidden = false;
+    btn.disabled = false;
+    if (linkRun.running) {
+      state = 'running';
+      parts.push('Checking links… ' + Math.min(linkRun.done, linkRun.total) + ' of ' + linkRun.total);
+      btn.textContent = 'Checking…';
+      btn.disabled = true;
+    } else if (linkRun.unavailable) {
+      state = 'off';
+      parts.push(linkCheckPossible()
+        ? 'Links could not be checked. The link checker is not available right now.'
+        : 'Links are checked when the page runs on a server (npm start, or the live site).');
+      btn.textContent = 'Try again';
+      btn.hidden = !linkCheckPossible();
+    } else if (!lc.total) {
+      parts.push('No full link addresses to check');
+      btn.hidden = true;
+    } else if (!lc.checked) {
+      parts.push(plural(lc.total, 'link') + ' not checked yet');
+      btn.textContent = 'Check links';
+    } else {
+      var capped = Math.min(lc.total, LINK_MAX);
+      var bad = [];
+      if (lc.broken) bad.push(plural(lc.broken, 'broken link'));
+      if (lc.unverified) bad.push(lc.unverified + ' could not be checked');
+      if (lc.redirect) bad.push(plural(lc.redirect, 'redirect'));
+      state = lc.broken ? 'bad' : (bad.length ? 'warn' : 'good');
+      parts.push(bad.length ? bad.join(', ') + ', ' + lc.ok + ' working' : 'All ' + plural(lc.checked, 'link') + ' work');
+      if (lc.checked < capped) parts.push((capped - lc.checked) + ' changed since the check');
+      if (lc.total > LINK_MAX) parts.push('only the first ' + LINK_MAX + ' are checked');
+      btn.textContent = lc.checked < capped ? 'Check links' : 'Check again';
+    }
+    if (lc.unresolved) parts.push(plural(lc.unresolved, 'relative link') + ' skipped (add a Base URL line to check them)');
+    text.textContent = parts.join(' · ');
+    bar.className = 'linkbar' + (state ? ' is-' + state : '');
   }
 
   // ---- jump to a line
@@ -266,14 +385,32 @@
   });
 
   $('btn-sample').addEventListener('click', function () { setText(S.good, 'sample file'); });
-  $('btn-problems').addEventListener('click', function () { setText(S.problems, 'sample with problems'); });
   $('btn-clear').addEventListener('click', function () { setText('', ''); input.focus(); });
-  $('btn-open').addEventListener('click', function () { $('file-input').click(); });
-  $('file-input').addEventListener('change', function (e) { readFile(e.target.files[0]); e.target.value = ''; });
+
+  // The share report: plain language first, developer details after.
+  function buildReport() {
+    var source = sourceName && sourceName.indexOf('sample') !== 0 ? sourceName : '';
+    var here = /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname)
+      ? location.origin + location.pathname : '';
+    return V.shareReport(lastResult, { source: source, text: input.value, checkUrl: here });
+  }
+
+  $('btn-download').addEventListener('click', function () {
+    if (!input.value.trim()) { toast('Nothing to download yet'); return; }
+    var blob = new Blob([buildReport()], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'llms-txt-report.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('Report downloaded');
+  });
 
   $('btn-copy').addEventListener('click', function () {
     if (!input.value.trim()) { toast('Nothing to copy yet'); return; }
-    var text = V.report(lastResult, sourceName && sourceName.indexOf('sample') !== 0 ? sourceName : '');
+    var text = buildReport();
     function fallback() {
       var ta = document.createElement('textarea');
       ta.value = text;
@@ -313,20 +450,57 @@
     if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') === -1) return;
     dragDepth++;
     editor.classList.add('dragging');
+    document.body.classList.add('dragging');
   });
   document.addEventListener('dragleave', function () {
     dragDepth = Math.max(0, dragDepth - 1);
-    if (!dragDepth) editor.classList.remove('dragging');
+    if (!dragDepth) { editor.classList.remove('dragging'); document.body.classList.remove('dragging'); }
   });
   document.addEventListener('dragover', function (e) { e.preventDefault(); });
   document.addEventListener('drop', function (e) {
     e.preventDefault();
     dragDepth = 0;
     editor.classList.remove('dragging');
+    document.body.classList.remove('dragging');
     if (e.dataTransfer && e.dataTransfer.files.length) readFile(e.dataTransfer.files[0]);
   });
 
+  // Drop box in the URL card: click anywhere (or "choose a file") to pick a file.
+  $('dropzone').addEventListener('click', function (e) {
+    if (e.target.closest('#btn-paste')) return;
+    $('file-input').click();
+  });
+  $('file-input').addEventListener('click', function (e) { e.stopPropagation(); });
+  $('file-input').addEventListener('change', function (e) { readFile(e.target.files[0]); e.target.value = ''; });
+
+  $('btn-links').addEventListener('click', function () {
+    var lc = lastResult && lastResult.linkCheck;
+    checkLinks(!!(lc && lc.checked >= Math.min(lc.total, LINK_MAX)));
+  });
+
+  // "Paste the text": open the empty editor.
+  $('btn-paste').addEventListener('click', function () {
+    showResults(true);
+    input.focus({ preventScroll: true });
+  });
+
+  // Pasting while nothing is focused (e.g. Cmd+V on the empty page) fills the editor.
+  document.addEventListener('paste', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var text = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (!text || !text.trim()) return;
+    e.preventDefault();
+    setText(text, '');
+  });
+
   // ---- start
-  var saved = load();
-  setText(saved !== null ? saved : S.good, saved ? '' : 'sample file');
+  // Every visit starts empty: nothing is kept between page loads.
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
+  $('url-input').value = '';
+  setText('', '');
+  // Coming back with the browser's Back button can restore the old page as it was.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { $('url-input').value = ''; setText('', ''); results.hidden = true; }
+  });
 })();

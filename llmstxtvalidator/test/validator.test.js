@@ -126,3 +126,15 @@ test('code blocks in the details section are ignored', () => {
   assert.equal(r.stats.sections, 1);
   assert.ok(!has(r, 'multiple-h1'));
 });
+
+test('heading without a space after # is reported, not counted as prose', () => {
+  const r = validate('# Site\n\n> S.\n\n## Company\n- [A](https://a.example/a.md): A\n\n##Authors\n- [B](https://a.example/b.md): B\n');
+  const issue = r.issues.find((i) => i.rule === 'heading-no-space');
+  assert.ok(issue);
+  assert.equal(issue.line, 8);
+  assert.match(issue.message, /Write "## Authors"/);
+  assert.ok(!has(r, 'prose-in-section'), 'not also reported as prose');
+  assert.equal(r.outline.sections.length, 1, 'still read as text, the way parsers read it');
+  const fenced = validate('# Site\n\n```\n#!/bin/sh\n```\n');
+  assert.ok(!has(fenced, 'heading-no-space'), 'code blocks are ignored');
+});

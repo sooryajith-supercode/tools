@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/fetch", "destination": "/api/fetch" }
+    { "source": "/fetch", "destination": "/api/fetch" },
+    { "source": "/check-links", "destination": "/api/check-links" }
   ]
 }
