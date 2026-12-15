@@ -182,7 +182,7 @@
   function linkCheckPossible() { return /^https?:$/.test(location.protocol); }
 
   function postLinks(urls) {
-    return fetch('/check-links', {
+    return fetch('check-links', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ urls: urls })
@@ -333,7 +333,7 @@
       });
     }
     function viaServer() {
-      return fetch('/fetch?url=' + encodeURIComponent(url)).then(function (res) {
+      return fetch('fetch?url=' + encodeURIComponent(url)).then(function (res) {
         return res.text().then(function (text) {
           if (!res.ok) throw new Error(text || 'The local server could not fetch it (HTTP ' + res.status + ')');
           return { text: text, url: res.headers.get('x-final-url') || url, type: res.headers.get('x-content-type') };

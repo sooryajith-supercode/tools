@@ -61,7 +61,7 @@ async function proxy(req, res, target) {
   }
 }
 
-const checkLinksRoute = require('./api/check-links.js');
+const checkLinksRoute = require('../api/llms-text-validator/check-links.js');
 
 http.createServer((req, res) => {
   if (req.url === '/check-links') {

@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    { "source": "/llms-text-validator", "destination": "/llms-text-validator/", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/llms-text-validator/fetch", "destination": "/api/llms-text-validator/fetch" },
+    { "source": "/llms-text-validator/check-links", "destination": "/api/llms-text-validator/check-links" }
+  ]
+}

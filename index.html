@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supercode Tools</title>
+  <meta name="description" content="Free tools from Supercode.">
+  <link rel="icon" type="image/png" href="/llms-text-validator/favicon.png">
+  <style>
+    @font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap;
+      src: url("/llms-text-validator/fonts/inter-latin.woff2") format("woff2"); }
+    :root { --ink:#0a0a0a; --muted:#5a606b; --accent:#1a2cf0; --line:#e6e8ec; --canvas:#f7f8fa; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      color:var(--ink); background:var(--canvas); line-height:1.5; }
+    main { max-width:880px; margin:0 auto; padding:72px 24px; }
+    h1 { font-size:40px; letter-spacing:-0.02em; margin:0 0 8px; }
+    .lede { color:var(--muted); font-size:18px; margin:0 0 40px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+    .card { display:block; background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px;
+      text-decoration:none; color:inherit; transition:border-color .15s, box-shadow .15s; }
+    .card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(26,44,240,.08); }
+    .card h2 { font-size:17px; margin:0 0 6px; }
+    .card p { margin:0; color:var(--muted); font-size:14px; }
+    .card .go { display:inline-block; margin-top:14px; color:var(--accent); font-weight:600; font-size:14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Supercode Tools</h1>
+    <p class="lede">Free tools for making your website easier for AI to read.</p>
+    <div class="grid">
+      <!-- To add a tool: copy this card, then change the link, title and description. -->
+      <a class="card" href="/llms-text-validator/">
+        <h2>llms.txt validator</h2>
+        <p>Check an llms.txt file against the llmstxt.org v2.1 format and see what to fix.</p>
+        <span class="go">Open tool →</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
