@@ -381,7 +381,11 @@
   // Explains a failed URL check in plain words, with next steps that fit the case.
   var notice = $('url-notice');
 
-  function hideNotice() { notice.hidden = true; notice.textContent = ''; }
+  function hideNotice() {
+    notice.hidden = true;
+    notice.textContent = '';
+    $('dropzone').classList.remove('is-suggested');
+  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -431,7 +435,7 @@
   function showNotice(url, err) {
     var c = classify(err);
     var host = new URL(url).host;
-    var title, body, actions = [];
+    var title, body, actions = [], suggestDrop = false;
     var pasteBtn = function (label) {
       return { label: label, run: function () { hideNotice(); showResults(true); input.focus({ preventScroll: true }); } };
     };
@@ -439,10 +443,11 @@
       title = 'No llms.txt found on ' + host;
       body = [
         'We looked at ' + url + ', and ' + c.detail + '.',
-        'That means AI tools can\'t find a summary of this site either. If the file lives somewhere else (such as /docs/llms.txt), enter its full address above. If the site doesn\'t have one yet, add it.'
+        'That means AI tools can\'t find a summary of this site either. If the file lives somewhere else (such as /docs/llms.txt), enter its full address above. If the site doesn\'t have one yet, add it.',
+        'Have a draft? Drop it in the box below, or choose or paste it there, to check it before it goes live.'
       ];
+      suggestDrop = true;
       // actions.push({ label: 'Copy a note for your developer', primary: true, run: function () { copyText(developerNote(url, c.detail), 'Note copied'); } });
-      actions.push(pasteBtn('Paste a draft to check it'));
     } else if (c.kind === 'nosite') {
       title = 'We couldn\'t find ' + host;
       body = ['No website answers at this address. Check the spelling, for example liftlab.com rather than liftlab.co.'];
@@ -487,6 +492,7 @@
       notice.appendChild(row);
     }
     notice.hidden = false;
+    $('dropzone').classList.toggle('is-suggested', suggestDrop);
   }
 
   // ---- events
