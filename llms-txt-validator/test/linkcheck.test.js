@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { checkLinks, checkOne, isPrivateIp } = require('../lib/linkcheck.js');
 const { validate, shareReport } = require('../src/validator.js');
-const handler = require('../../api/llms-text-validator/check-links.js');
+const handler = require('../../api/llms-txt-validator/check-links.js');
 
 // A local site with one route per case. The checker blocks private addresses,
 // so these tests pass allowPrivate.

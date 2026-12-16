@@ -4,7 +4,7 @@
  * Rewritten from /check-links by vercel.json. Safety rules are in lib/linkcheck.js. */
 'use strict';
 
-const { checkLinks } = require('../../llms-text-validator/lib/linkcheck.js');
+const { checkLinks } = require('../../llms-txt-validator/lib/linkcheck.js');
 
 const MAX_URLS = 10;
 const MAX_BODY = 64 * 1024;

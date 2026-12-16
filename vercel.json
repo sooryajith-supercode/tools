@@ -1,9 +1,11 @@
 {
   "redirects": [
-    { "source": "/llms-text-validator", "destination": "/llms-text-validator/", "permanent": true }
+    { "source": "/llms-txt-validator", "destination": "/llms-txt-validator/", "permanent": true },
+    { "source": "/llms-text-validator", "destination": "/llms-txt-validator/", "permanent": true },
+    { "source": "/llms-text-validator/:path*", "destination": "/llms-txt-validator/:path*", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/llms-text-validator/fetch", "destination": "/api/llms-text-validator/fetch" },
-    { "source": "/llms-text-validator/check-links", "destination": "/api/llms-text-validator/check-links" }
+    { "source": "/llms-txt-validator/fetch", "destination": "/api/llms-txt-validator/fetch" },
+    { "source": "/llms-txt-validator/check-links", "destination": "/api/llms-txt-validator/check-links" }
   ]
 }
