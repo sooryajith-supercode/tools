@@ -435,9 +435,9 @@
       title = 'No llms.txt found on ' + host;
       body = [
         'We looked at ' + url + ', and ' + c.detail + '.',
-        'That means AI tools can\'t find a summary of this site either. If the file lives somewhere else (such as /docs/llms.txt), enter its full address above. If the site doesn\'t have one yet, your developer can add it.'
+        'That means AI tools can\'t find a summary of this site either. If the file lives somewhere else (such as /docs/llms.txt), enter its full address above. If the site doesn\'t have one yet, add it.'
       ];
-      actions.push({ label: 'Copy a note for your developer', primary: true, run: function () { copyText(developerNote(url, c.detail), 'Note copied'); } });
+      // actions.push({ label: 'Copy a note for your developer', primary: true, run: function () { copyText(developerNote(url, c.detail), 'Note copied'); } });
       actions.push(pasteBtn('Paste a draft to check it'));
     } else if (c.kind === 'nosite') {
       title = 'We couldn\'t find ' + host;
