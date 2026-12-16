@@ -163,7 +163,7 @@
   }
 
   function setText(text, name, url) {
-    if (text) showResults(true);
+    if (text) { showResults(true); if (typeof hideNotice === 'function') hideNotice(); }
     input.value = text;
     sourceName = name || '';
     sourceUrl = url || null;
@@ -357,19 +357,136 @@
     var btn = $('btn-fetch');
     btn.disabled = true;
     btn.textContent = 'Fetching…';
+    hideNotice();
     fetchText(url).then(function (r) {
-      if (looksLikeHtml(r.type, r.text)) throw new Error('That URL returned an HTML page, not an llms.txt file');
+      if (looksLikeHtml(r.type, r.text)) {
+        var e = new Error('The site sent back a web page instead of a text file');
+        e.kind = 'html';
+        throw e;
+      }
       setText(r.text, r.url, r.url);
     }).catch(function (err) {
-      toast(err.message || 'Could not fetch that URL');
-      fileNameEl.textContent = 'Could not load ' + url + ': ' + (err.message || 'request failed');
+      showNotice(url, err);
     }).then(function () {
       btn.disabled = false;
       btn.textContent = 'Check URL';
     });
   }
 
+  // ---- "couldn't load" notice in the URL card
+  // Explains a failed URL check in plain words, with next steps that fit the case.
+  var notice = $('url-notice');
+
+  function hideNotice() { notice.hidden = true; notice.textContent = ''; }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function classify(err) {
+    var msg = (err && err.message) || '';
+    var code = (msg.match(/HTTP (\d{3})/) || [])[1];
+    if (err && err.kind === 'html') return { kind: 'missing', detail: 'the site sent back a web page instead of a text file, which usually means the file doesn\'t exist' };
+    if (code === '404' || code === '410') return { kind: 'missing', detail: 'the site says the page doesn\'t exist (HTTP ' + code + ')' };
+    if (/Could not find|ENOTFOUND|EAI_AGAIN/.test(msg)) return { kind: 'nosite' };
+    if (code === '401' || code === '403' || code === '429' || code === '451') return { kind: 'blocked', detail: 'HTTP ' + code };
+    return { kind: 'other', detail: msg || 'The request failed' };
+  }
+
+  function developerNote(url, detail) {
+    var u = new URL(url);
+    var date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    var here = /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? location.origin + location.pathname : '';
+    return [
+      'Hi,',
+      '',
+      'Our website doesn\'t have an llms.txt file yet. I checked ' + url + ' on ' + date + ', and ' + detail + '.',
+      '',
+      'llms.txt is a short text file on the website that tells AI tools such as ChatGPT, Claude and Perplexity what the site is about and which pages matter most. Could you add one at ' + u.origin + '/llms.txt?',
+      '',
+      'Format: https://llmstxt.org/'
+    ].concat(here ? ['Checker: ' + here] : []).join('\n') + '\n';
+  }
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast(done); } catch (e) { toast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast(done); }, fallback);
+    else fallback();
+  }
+
+  function showNotice(url, err) {
+    var c = classify(err);
+    var host = new URL(url).host;
+    var title, body, actions = [];
+    var pasteBtn = function (label) {
+      return { label: label, run: function () { hideNotice(); showResults(true); input.focus({ preventScroll: true }); } };
+    };
+    if (c.kind === 'missing') {
+      title = 'No llms.txt found on ' + host;
+      body = [
+        'We looked at ' + url + ', and ' + c.detail + '.',
+        'That means AI tools can\'t find a summary of this site either. If the file lives somewhere else (such as /docs/llms.txt), enter its full address above. If the site doesn\'t have one yet, your developer can add it.'
+      ];
+      actions.push({ label: 'Copy a note for your developer', primary: true, run: function () { copyText(developerNote(url, c.detail), 'Note copied'); } });
+      actions.push(pasteBtn('Paste a draft to check it'));
+    } else if (c.kind === 'nosite') {
+      title = 'We couldn\'t find ' + host;
+      body = ['No website answers at this address. Check the spelling, for example liftlab.com rather than liftlab.co.'];
+    } else if (c.kind === 'blocked') {
+      title = host + ' blocked our check';
+      body = [
+        'The site refused automated requests (' + c.detail + '), so we couldn\'t read the file. It may still exist.',
+        'Open it in your browser. If it loads, copy all of its text and paste it here.'
+      ];
+      actions.push({ label: 'Open the file', href: url });
+      actions.push(pasteBtn('Paste the text'));
+    } else {
+      title = 'Couldn\'t load the file';
+      body = [c.detail + '.', 'This can be temporary. Try again in a moment, or paste the file\'s text instead.'];
+      actions.push({ label: 'Try again', primary: true, run: function () { loadUrl(url); } });
+      actions.push(pasteBtn('Paste the text'));
+    }
+
+    notice.textContent = '';
+    notice.className = 'notice is-' + c.kind;
+    var head = el('div', 'notice-head');
+    head.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14h.01"/></svg>';
+    head.appendChild(el('p', 'notice-title', title));
+    notice.appendChild(head);
+    body.forEach(function (t) { notice.appendChild(el('p', 'notice-text', t)); });
+    if (actions.length) {
+      var row = el('div', 'notice-actions');
+      actions.forEach(function (a) {
+        var b;
+        if (a.href) {
+          b = el('a', 'btn', a.label);
+          b.href = a.href;
+          b.target = '_blank';
+          b.rel = 'noopener';
+        } else {
+          b = el('button', 'btn' + (a.primary ? ' btn-primary' : ''), a.label);
+          b.type = 'button';
+          b.addEventListener('click', a.run);
+        }
+        row.appendChild(b);
+      });
+      notice.appendChild(row);
+    }
+    notice.hidden = false;
+  }
+
   // ---- events
+  $('url-input').addEventListener('input', hideNotice);
   $('url-form').addEventListener('submit', function (e) {
     e.preventDefault();
     loadUrl($('url-input').value);
