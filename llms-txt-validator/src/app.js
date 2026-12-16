@@ -124,6 +124,10 @@
   function renderOutline(result, empty) {
     var o = result.outline;
     var el = $('outline');
+    // Heading: "<Company> llms.txt file outline", using the file's H1 title.
+    var name = !empty && o.title ? o.title.trim() : '';
+    if (name.length > 60) name = name.slice(0, 59) + '…';
+    $('outline-title').textContent = (name ? name + ' ' : '') + 'llms.txt file outline';
     if (empty) { el.innerHTML = '<p class="muted">The file\'s structure appears here.</p>'; return; }
     var html = '<h3>' + esc(o.title || '(no H1 title)') + '</h3>';
     if (o.summary) html += '<p class="summary">' + esc(o.summary) + '</p>';
