@@ -321,8 +321,8 @@
     return /text\/html/i.test(type || '') && /^\s*(<!doctype html|<html)/i.test(text);
   }
 
-  // Try the browser first; most sites block that (CORS), so fall back to the
-  // local server's /fetch route when the page is served by serve.js.
+  // Fetch an llms.txt: through the server's /fetch route when there is one,
+  // otherwise straight from the browser.
   function fetchText(url) {
     function direct() {
       return fetch(url, { headers: { Accept: 'text/plain, text/markdown, */*' } }).then(function (res) {
@@ -340,11 +340,13 @@
         });
       });
     }
-    var canProxy = /^https?:$/.test(location.protocol);
+    // With a server behind the page (live site or npm start), always use it:
+    // asking the site directly is blocked by most sites and only logs a CORS error.
+    if (/^https?:$/.test(location.protocol)) return viaServer();
+    // Opened as a file: only sites that allow cross-origin requests can be read.
     return direct().catch(function (err) {
-      if (!canProxy || /HTTP \d+/.test(err.message)) throw canProxy ? err : new Error(
-        'The site blocks browser requests. Run "npm start" and open http://localhost:4321 to fetch URLs.');
-      return viaServer();
+      if (/HTTP \d+/.test(err.message)) throw err;
+      throw new Error('The site blocks browser requests. Run "npm start" and open http://localhost:4321 to fetch URLs.');
     });
   }
 
