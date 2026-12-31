@@ -1,0 +1,119 @@
+# AI Crawl Test by Supercode
+
+> Free AI visibility and AI search readiness assessment for enterprise websites. AI Crawl Test runs 20+ live checks of a website's technical foundations for AI discovery - robots.txt rules for AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot and others), firewall/bot-protection blocking, XML sitemap, llms.txt, Markdown versions of pages, structured data, metadata, HTML structure, internal linking, server response time and authority signals - and returns a score out of 100, an A-F grade and a recommendation for each failing check. It measures readiness only: it does not query AI assistants or track brand mentions, citations or share of voice, and a high score does not guarantee inclusion in AI-generated answers.
+
+## Tool
+
+- [Home](https://aicrawltest.com/index.md): Free AI visibility assessment - enter a URL to get an AI search readiness score and fixes.
+- [AI visibility checker](https://aicrawltest.com/ai-visibility-checker): What the AI visibility checker evaluates, what the score means and what to do next.
+- [AI search readiness](https://aicrawltest.com/ai-search-readiness): The five areas of AI search readiness for enterprise websites and how to assess them.
+- [AEO checker](https://aicrawltest.com/aeo-checker): Technical foundations of answer engine optimization and how the assessment tests them.
+- [AI website audit](https://aicrawltest.com/ai-website-audit): The audit's categories and how to interpret results.
+- [GEO checker](https://aicrawltest.com/geo-checker): Generative engine optimization readiness, and what a website audit can and cannot measure.
+- [AI crawler checker](https://aicrawltest.com/ai-crawler-checker): Testing whether robots.txt and firewalls let GPTBot, ClaudeBot, PerplexityBot and other AI crawlers reach a site.
+- [FAQ](https://aicrawltest.com/faq): Questions about AI crawlability, AI crawlers, llms.txt and how the assessment works.
+- [About](https://aicrawltest.com/about): What AI Crawl Test checks, its limits, and who built it.
+
+## AI visibility test by industry
+
+- [AI visibility test by industry](https://aicrawltest.com/ai-visibility-test): Industry-specific AI search readiness guides.
+- [Manufacturing & Logistics](https://aicrawltest.com/ai-visibility-test/manufacturing-logistics): Capabilities, certifications, datasheets and service coverage for AI search.
+- [Health Sciences](https://aicrawltest.com/ai-visibility-test/health-sciences): Pharma, biotech and medical device websites - HCP gates, pipelines and PDFs.
+- [Health Tech](https://aicrawltest.com/ai-visibility-test/health-tech): Digital health websites - integrations, compliance pages and JavaScript rendering.
+- [SaaS](https://aicrawltest.com/ai-visibility-test/saas): Software websites - pricing, comparisons, docs and rendering.
+- [Financial Services & Banking](https://aicrawltest.com/ai-visibility-test/financial-services-banking): Banks, insurers and fintechs - bot protection, rates and product facts.
+
+## Guides: AI search strategy
+
+- [What Is AI Search Visibility and Why Should Enterprises Care?](https://aicrawltest.com/blog/what-is-ai-search-visibility.md): Definition, drivers, and the difference between visibility and readiness.
+- [How AI Search Is Changing B2B Buyer Research](https://aicrawltest.com/blog/ai-search-b2b-buyer-research.md): What changes at each stage of B2B research and what marketers control.
+- [AI Search vs Traditional SEO](https://aicrawltest.com/blog/ai-search-vs-traditional-seo.md): Shared foundations and key differences for enterprise teams.
+- [How to Measure Brand Visibility Across AI Search Platforms](https://aicrawltest.com/blog/measure-brand-visibility-ai-search.md): Prompt sets, sampling, metrics and limitations.
+
+## Guides: GEO and AEO
+
+- [GEO vs AEO vs AI SEO](https://aicrawltest.com/blog/geo-vs-aeo-vs-ai-seo.md): Where the terms come from and how they overlap.
+- [A Practical Guide to Generative Engine Optimization](https://aicrawltest.com/blog/generative-engine-optimization-guide.md): A six-workstream GEO programme for enterprise websites.
+- [How to Optimise Your Website for ChatGPT, Gemini and Perplexity](https://aicrawltest.com/blog/optimize-for-chatgpt-gemini-perplexity.md): What each platform needs to retrieve your content.
+- [How to Get Your Brand Cited in AI-Generated Answers](https://aicrawltest.com/blog/get-cited-in-ai-answers.md): Conditions that make a page citable.
+- [How to Optimize Your Website for AI Search Engines](https://aicrawltest.com/blog/optimize-for-ai-search.md): Content structuring practices for AI answers.
+
+## Guides: technical
+
+- [How to Check Whether ChatGPT Can Crawl Your Website](https://aicrawltest.com/blog/check-if-chatgpt-can-crawl-your-website.md): Step-by-step diagnostic using robots.txt, firewall settings and logs.
+- [Understanding GPTBot, ClaudeBot and PerplexityBot](https://aicrawltest.com/blog/gptbot-claudebot-perplexitybot.md): Each operator's training, search and user-triggered agents.
+- [llms.txt Explained](https://aicrawltest.com/blog/what-is-llms-txt.md): What the proposal is, who reads it, and whether a site needs one.
+- [Technical SEO Factors That Affect AI Search Accessibility](https://aicrawltest.com/blog/technical-seo-ai-search-accessibility.md): Access, rendering, status codes, snippet controls, canonicals, structure and performance.
+- [robots.txt for AI Crawlers: A Complete Guide](https://aicrawltest.com/blog/robots-txt-ai-crawlers.md): Configuring robots.txt for AI agents, including group matching rules.
+- [JSON-LD and Structured Data](https://aicrawltest.com/blog/json-ld-structured-data.md): Implementing schema markup.
+- [The Complete Guide to AI Crawlability](https://aicrawltest.com/blog/ai-crawlability-guide-2025.md): Checklist of AI crawlability files and signals.
+- [Link Response Headers for Agent Discovery](https://aicrawltest.com/blog/link-headers-agent-discovery.md): RFC 8288 Link headers for AI agents.
+- [MCP Server Cards](https://aicrawltest.com/blog/mcp-server-card.md): Publishing /.well-known/mcp.json.
+- [API, OAuth, and OIDC Discovery for AI Agents](https://aicrawltest.com/blog/api-oauth-agent-discovery.md): OpenAPI, OAuth AS metadata and OIDC discovery.
+
+total posts 70 new 50 errors 0
+## Quick answers: AI crawlers and llms.txt
+
+- [How to Block GPTBot (and When You Shouldn't)](https://aicrawltest.com/blog/how-to-block-gptbot.md): The exact robots.txt rule to block OpenAI's GPTBot, what it does and doesn't affect, and why blocking it is not the same as leaving ChatGPT search.
+- [How to Allow AI Crawlers in robots.txt](https://aicrawltest.com/blog/allow-ai-crawlers-robots-txt.md): A copy-paste robots.txt template that allows AI search crawlers like OAI-SearchBot, Claude-SearchBot and PerplexityBot, with optional rules for training crawlers.
+- [Does Blocking GPTBot Remove You From ChatGPT Search?](https://aicrawltest.com/blog/does-blocking-gptbot-affect-chatgpt-search.md): No - OpenAI uses separate crawlers for training and search. What actually controls whether your site can appear in ChatGPT search results.
+- [What Is OAI-SearchBot?](https://aicrawltest.com/blog/what-is-oai-searchbot.md): OAI-SearchBot is OpenAI's search crawler for ChatGPT search. What it does, how it differs from GPTBot, and how to allow or verify it.
+- [What Is ChatGPT-User?](https://aicrawltest.com/blog/what-is-chatgpt-user.md): ChatGPT-User is the agent OpenAI uses when a person asks ChatGPT to visit a page. How it differs from GPTBot and OAI-SearchBot, and why blocking it has side effects.
+- [What Is ClaudeBot? Anthropic's Crawlers Explained](https://aicrawltest.com/blog/what-is-claudebot.md): Anthropic runs three agents: ClaudeBot, Claude-SearchBot and Claude-User. What each does and how to control them in robots.txt.
+- [What Is PerplexityBot?](https://aicrawltest.com/blog/what-is-perplexitybot.md): PerplexityBot indexes pages for Perplexity's answer engine; Perplexity-User fetches pages for individual users. How they differ and how to allow them.
+- [What Is Google-Extended? Does It Affect AI Overviews?](https://aicrawltest.com/blog/what-is-google-extended.md): Google-Extended is a robots.txt token that controls use of your content for Gemini training and grounding. It does not control Google Search or AI Overviews.
+- [What Is Applebot-Extended?](https://aicrawltest.com/blog/what-is-applebot-extended.md): Applebot-Extended lets publishers opt out of Apple using their content to train its foundation models, without leaving Siri or Spotlight search.
+- [What Is CCBot (Common Crawl) and Should You Block It?](https://aicrawltest.com/blog/what-is-ccbot.md): CCBot builds Common Crawl's open web archive, which is widely used as AI training data. What blocking it does and doesn't achieve.
+- [What Is Bytespider?](https://aicrawltest.com/blog/what-is-bytespider.md): Bytespider is ByteDance's web crawler. Why it shows up heavily in logs, why robots.txt alone may not stop it, and how site owners handle it.
+- [Is Cloudflare Blocking AI Crawlers on Your Site?](https://aicrawltest.com/blog/cloudflare-blocking-ai-crawlers.md): Cloudflare and other CDNs can block AI crawlers regardless of robots.txt. How to tell, which settings to check, and how to allow AI search agents.
+- [How to Verify AI Crawler Requests (IP Ranges and Reverse DNS)](https://aicrawltest.com/blog/verify-ai-crawler-requests.md): User agents are easy to fake. How to confirm a request really came from GPTBot, OAI-SearchBot, PerplexityBot or Googlebot using published IP ranges and DNS.
+- [How to Find AI Crawler Visits in Your Server Logs](https://aicrawltest.com/blog/ai-crawlers-in-server-logs.md): A quick way to see which AI crawlers visit your site, which pages they fetch and whether they get errors - using grep or your log platform.
+- [Do AI Crawlers Render JavaScript?](https://aicrawltest.com/blog/do-ai-crawlers-render-javascript.md): Most AI crawlers fetch HTML but don't execute JavaScript. What that means for single-page apps and client-rendered content, and how to fix it.
+- [Do noai and noimageai Meta Tags Work?](https://aicrawltest.com/blog/noai-meta-tag.md): The noai and noimageai meta tags aren't a standard and aren't supported by the major AI companies. What actually works to control AI use of your content.
+- [Does nosnippet Keep Content Out of Google AI Overviews?](https://aicrawltest.com/blog/nosnippet-ai-overviews.md): Yes - Google says snippet controls apply to AI Overviews and AI Mode. How nosnippet, data-nosnippet and max-snippet work, and the trade-off.
+- [How to Rate-Limit AI Crawlers Without Blocking Them](https://aicrawltest.com/blog/rate-limit-ai-crawlers.md): If AI crawlers are straining your servers, rate limiting is often better than blocking. Options from Crawl-delay to CDN rules, and what each crawler honours.
+- [Does User-agent: * Apply to AI Crawlers?](https://aicrawltest.com/blog/user-agent-wildcard-ai-crawlers.md): Only if there is no group naming that crawler. How robots.txt group matching works, and the common mistake that accidentally unblocks or blocks AI bots.
+- [AI Crawler User-Agent List (2026)](https://aicrawltest.com/blog/ai-crawler-user-agent-list.md): A reference list of AI crawler and agent user agents - OpenAI, Anthropic, Perplexity, Google, Apple, Common Crawl, ByteDance and others - grouped by purpose.
+- [How to Create an llms.txt File (Step by Step)](https://aicrawltest.com/blog/how-to-create-llms-txt.md): A practical walkthrough for writing an llms.txt file: what to include, a template, where to put it and how to validate it.
+- [llms.txt vs robots.txt: What's the Difference?](https://aicrawltest.com/blog/llms-txt-vs-robots-txt.md): robots.txt controls crawler access; llms.txt is an optional guide for language models. How they differ, and why one can't replace the other.
+- [What Is llms-full.txt?](https://aicrawltest.com/blog/what-is-llms-full-txt.md): llms-full.txt is a convention for publishing your docs' full content in one Markdown file. How it relates to llms.txt and when it makes sense.
+- [Does ChatGPT (or Google) Use llms.txt?](https://aicrawltest.com/blog/does-chatgpt-use-llms-txt.md): No major AI search provider has confirmed using llms.txt to choose sources, and Google has said it doesn't. When the file is still worth publishing.
+- [How to Add llms.txt to WordPress](https://aicrawltest.com/blog/llms-txt-wordpress.md): Three ways to publish llms.txt on a WordPress site - SEO plugin, a dedicated plugin, or a static file - and how to check it's being served.
+- [How to Add llms.txt to a Next.js Site](https://aicrawltest.com/blog/llms-txt-nextjs.md): Serve llms.txt from a Next.js App Router site, either as a static file in public/ or as a generated route handler built from your content.
+
+## Quick answers: AI search visibility, content and schema
+
+- [Do AI Search Engines Use XML Sitemaps?](https://aicrawltest.com/blog/xml-sitemaps-ai-search.md): Sitemaps help the search indexes that AI answers are built on discover and refresh your pages. What to put in them and what not to expect.
+- [How to Show Up in ChatGPT Search](https://aicrawltest.com/blog/how-to-show-up-in-chatgpt-search.md): The practical requirements for appearing in ChatGPT search answers: crawler access, indexable pages, clear content and corroboration.
+- [How to Appear in Google AI Overviews](https://aicrawltest.com/blog/how-to-appear-in-google-ai-overviews.md): Google says there are no special requirements for AI Overviews beyond Search eligibility. What that means in practice and what you can improve.
+- [How to Get Cited by Perplexity](https://aicrawltest.com/blog/how-to-get-cited-by-perplexity.md): Perplexity cites sources in almost every answer. What it needs from your site to be one of them: PerplexityBot access, clear pages and fresh facts.
+- [How to Optimize for Google AI Mode](https://aicrawltest.com/blog/google-ai-mode-optimization.md): AI Mode runs many related searches for one question. What 'query fan-out' means for your content, and why the basics are the same as for AI Overviews.
+- [How to Appear in Microsoft Copilot Answers](https://aicrawltest.com/blog/microsoft-copilot-visibility.md): Microsoft Copilot grounds web answers in Bing. Why Bing Webmaster Tools, IndexNow and Bingbot access matter for Copilot visibility.
+- [Why Isn't My Website Showing Up in ChatGPT?](https://aicrawltest.com/blog/why-website-not-showing-in-chatgpt.md): A troubleshooting checklist for sites missing from ChatGPT answers: blocked crawlers, firewalls, JavaScript rendering, indexing and authority.
+- [What to Do When ChatGPT Gets Facts About Your Company Wrong](https://aicrawltest.com/blog/chatgpt-wrong-information-about-company.md): Outdated or incorrect facts in AI answers usually trace back to sources. How to find where the error comes from and correct it at the source.
+- [How to Track ChatGPT and AI Referral Traffic in GA4](https://aicrawltest.com/blog/track-chatgpt-traffic-ga4.md): Set up a custom channel group in Google Analytics 4 to separate visits from ChatGPT, Perplexity, Gemini, Copilot and Claude.
+- [What Is Zero-Click Search and How Does AI Make It Worse?](https://aicrawltest.com/blog/zero-click-search-ai.md): Zero-click searches end without a visit to any website. How AI summaries increase them, and what that means for measuring and earning visibility.
+- [What Is Answer Engine Optimization (AEO)? A Short Definition](https://aicrawltest.com/blog/what-is-answer-engine-optimization.md): Answer engine optimization (AEO) is the practice of making content easy for AI assistants and answer engines to find, understand and quote. A short definition with examples.
+- [GEO Checklist: 15 Checks for Generative Engine Optimization](https://aicrawltest.com/blog/geo-checklist.md): A one-page checklist for generative engine optimization covering access, rendering, content, structure, schema and corroboration.
+- [Does FAQ Schema Help in AI Search?](https://aicrawltest.com/blog/faq-schema-ai-search.md): FAQ rich results are now limited in Google, but FAQ content still helps answer engines. When FAQPage markup is worth adding and when it isn't.
+- [Organization Schema: Help AI Describe Your Company Correctly](https://aicrawltest.com/blog/organization-schema-ai-search.md): How to add Organization structured data that gives AI systems an unambiguous, consistent description of your company, with a JSON-LD example.
+- [Does Structured Data Help You Appear in ChatGPT?](https://aicrawltest.com/blog/does-structured-data-help-chatgpt.md): There's no confirmation that schema markup directly boosts ChatGPT visibility. Why it's still worth doing, and where it demonstrably helps.
+- [How to Write Content AI Assistants Can Quote](https://aicrawltest.com/blog/write-content-ai-can-quote.md): Practical writing patterns that make content easy for AI systems to extract and cite: answer-first sections, specifics, self-contained passages.
+- [Does Domain Authority Matter in AI Search?](https://aicrawltest.com/blog/domain-authority-ai-search.md): Third-party 'domain authority' scores aren't used by AI platforms, but authority still matters. What reputation signals AI answers seem to reflect.
+- [Why Reddit and Forums Show Up in AI Answers](https://aicrawltest.com/blog/reddit-ai-search.md): AI answers frequently cite Reddit and community forums. Why that happens, and how brands can participate without damaging trust.
+- [Does Your Brand Need a Wikipedia Page for AI Search?](https://aicrawltest.com/blog/wikipedia-ai-search.md): Wikipedia is a heavily used source for AI systems, but not every company qualifies for a page. What to do instead, and what not to do.
+- [AI Search for Ecommerce: Product Pages ChatGPT Can Read](https://aicrawltest.com/blog/ai-search-ecommerce-product-pages.md): AI assistants now recommend products. How to make product pages and feeds readable by AI search: rendering, product data, reviews and crawler access.
+- [AI Search for Local Businesses: How to Get Recommended](https://aicrawltest.com/blog/ai-search-local-business.md): When people ask AI assistants for a nearby service, what determines who gets named? Practical steps for local businesses and multi-location brands.
+- [Can AI Search Read PDFs?](https://aicrawltest.com/blog/can-ai-search-read-pdfs.md): AI crawlers can fetch text-based PDFs, but PDFs are a weaker format for AI search than HTML. When to keep them, and how to make them readable.
+- [Gated Content and AI Search: What Gets Lost](https://aicrawltest.com/blog/gated-content-ai-search.md): AI crawlers can't fill in forms. How gating whitepapers, specs and pricing affects AI visibility, and a practical middle ground.
+- [What Is IndexNow and Does It Help AI Search?](https://aicrawltest.com/blog/what-is-indexnow.md): IndexNow lets you notify participating search engines, including Bing, the moment a URL changes. How it works and why it matters for Copilot.
+
+
+## Optional
+
+- [Per-Page Markdown Files](https://aicrawltest.com/blog/per-page-markdown-files): Serving Markdown versions of pages.
+- [What's new in AEO](https://aicrawltest.com/whats-new): Curated industry research on AI search.
+- [Changelog](https://aicrawltest.com/changelog): New checks and updates.
+- [Check Site API](https://aicrawltest.com/api/check-site): Full readiness analysis - pass ?url=.
+- [Check Files API](https://aicrawltest.com/api/check-files): Quick check of llms.txt, robots.txt, sitemap.xml and per-page Markdown - pass ?url=.
+- [Check LLMs API](https://aicrawltest.com/api/check-llms): llms.txt parser and validator - pass ?url=.

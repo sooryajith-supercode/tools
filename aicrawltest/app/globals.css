@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand */
+  --navy: #0A1828;        /* Dark classic blue - primary text, dark surfaces */
+  --turquoise: #178582;   /* Primary CTA, links, accents */
+  --turquoise-dark: #11615F;
+  --gold: #BFA181;        /* Highlights, overlines, premium moments */
+
+  /* Surfaces */
+  --canvas: #F4F1EA;
+  --card: #FBFAF6;
+  --sand: #E2DBCB;
+  --navy-surface: #1B2E44;
+
+  /* Text */
+  --text-primary: #0A1828;
+  --text-secondary: #3E4C5C;
+  --text-muted: #6B7785;
+  --text-on-dark: #9AA6B2;
+
+  /* Borders */
+  --border-light: #E9E4D8;
+  --border: #E2DBCB;
+
+  /* Semantic */
+  --error: #b53333;
+  --success: #3a7c52;
+  --warning: #8a6a1a;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), Arial, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-serif: var(--font-inter), Arial, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--text-primary);
+  font-family: var(--font-inter), Arial, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-serif {
+  font-family: var(--font-inter), Arial, system-ui, sans-serif;
+}
+
+.hover-accent:hover {
+  color: var(--turquoise) !important;
+}
+
+.hover-gold:hover {
+  color: var(--gold) !important;
+}
+.container{
+  max-width:1712px;
+  width:95%;
+  margin:0 auto;
+}
+/* Test results slide up into place once the scan finishes. The rise is long with a gentle
+   ease-out, and the fade finishes a little sooner so the content is readable as it settles. */
+@keyframes results-rise {
+  from { transform: translate3d(0, 72px, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes results-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* "backwards", not "both": a transform left on the section after the animation would break
+   the position:fixed popup and floating unlock bar inside it */
+.results-in {
+  animation:
+    results-rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    results-fade 900ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .results-in { animation: none; }
+}
+
+/* Advanced-scan loader: a wave runs along the arrows from AI Crawl Test to the site */
+@keyframes interview-arrow {
+  0%, 60%, 100% { opacity: 0.15; color: #0A0A0A; transform: translateX(0); }
+  30% { opacity: 1; color: #1A2CF0; transform: translateX(2px); }
+}
+.interview-arrow {
+  display: inline-block;
+  width: 0.5em;
+  text-align: center;
+  opacity: 0.15;
+  animation: interview-arrow 1.6s ease-in-out infinite;
+}
+@keyframes interview-label {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.interview-label { animation: interview-label 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .interview-arrow, .interview-label { animation: none; opacity: 0.6; }
+}
+
+/* Unlock-report modal */
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.overlay-in {
+  animation: overlay-in 200ms ease-out both;
+}
+
+.modal-in {
+  animation: modal-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.gate-input:focus {
+  border-color: var(--turquoise) !important;
+  box-shadow: 0 0 0 3px rgba(23, 133, 130, 0.18);
+}
+
+.hover-blue:hover {
+  color: #1A2CF0 !important;
+}
+
+.assess-input:focus {
+  border-color: #1A2CF0 !important;
+  box-shadow: 0 0 0 3px rgba(26, 44, 240, 0.12);
+}
+
+/* Blinking text cursor at the end of the sample AI prompts */
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.typing-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background-color: #0A0A0A;
+  animation: caret-blink 1s step-end infinite;
+}
+
+/* Thin scrollbar for the unlocked report's check list */
+.report-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #D5D8DE transparent;
+}
+/* heading */
+.heading-1{
+  font-size: 80px;
+font-style: normal;
+font-weight: 600;
+line-height: 84px; /* 105% */
+letter-spacing: -2.6px;
+}
+.heading-2{
+  font-size: 48px;
+font-style: normal;
+font-weight: 600;
+line-height: 54px; /* 112.5% */
+letter-spacing: -1.4px;
+}
+.heading-3{
+  font-size: 56px;
+font-style: normal;
+font-weight: 600;
+line-height: 60px;
+letter-spacing: -1.8px;
+}
+.heading-4{
+  font-size: 28px;
+font-style: normal;
+font-weight: 600;
+line-height: 34px; /* 121.429% */
+letter-spacing: -0.8px;
+}
+.text-1{
+  font-size: 22px;
+font-style: normal;
+font-weight: 600;
+line-height: normal;
+letter-spacing: -0.4px;
+}
+.text-2{
+  font-size: 18px;
+font-style: normal;
+font-weight: 900;
+line-height: normal;
+letter-spacing: -0.3px;
+}
+.text-3{
+  font-size: 15px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
+}
+.text-4{
+  font-size: 12px;
+font-style: normal;
+font-weight: 400;
+line-height: 18px;
+}
+.text-5{
+  font-size: 14px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
+}
+
+.fw-400{
+  font-weight: 400 !important;
+}
+/* Scale the large headings down on tablets and phones so they don't overflow */
+@media (max-width: 1023px) {
+  .heading-1 { font-size: 64px; line-height: 68px; letter-spacing: -2px; }
+  .heading-3 { font-size: 44px; line-height: 48px; letter-spacing: -1.4px; }
+  .heading-2 { font-size: 40px; line-height: 46px; letter-spacing: -1.1px; }
+}
+
+@media (max-width: 639px) {
+  .heading-1 { font-size: 40px; line-height: 44px; letter-spacing: -1.2px; }
+  .heading-3 { font-size: 32px; line-height: 36px; letter-spacing: -1px; }
+  .heading-2 { font-size: 30px; line-height: 36px; letter-spacing: -0.8px; }
+  .text-1 { font-size: 18px; }
+}
+
+/* Homepage FAQ: hide the default disclosure marker on <summary> */
+.faq-item summary::-webkit-details-marker { display: none; }
+
+/* Inline links inside article and landing-page bodies use the site's existing link colour */
+.content-links a { color: #1A2CF0; text-decoration: none; }
+.content-links a:hover { text-decoration: underline; }

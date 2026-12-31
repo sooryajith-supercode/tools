@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+*.tsbuildinfo
+
+# env files / secrets
+.env
+.env.*
+!.env.example
+
+# misc
+.vercel/
+.DS_Store
+*.log
